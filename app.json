@@ -1,0 +1,39 @@
+{
+  "expo": {
+    "name": "studyspot",
+    "slug": "studyspot",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "studyspot",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": false,
+    "jsEngine": "jsc",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.anonymous.studyspot"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
+      },
+      "package": "com.anonymous.studyspot"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "static",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "sdkVersion": "52.0.0",
+    "extra": {
+      "eas": {
+        "projectId": "07ceb6aa-435b-485d-a5f8-0d66bcafa212"
+      }
+    }
+  }
+}
