@@ -1,3 +1,4 @@
+// Importazioni e configurazioni globali
 import React, { useEffect, useState, useRef } from 'react';
 import { useRouter, Stack } from 'expo-router';
 import {
@@ -38,7 +39,7 @@ if (!global.EventEmitter) {
 const { width } = Dimensions.get('window');
 const CARD_WIDTH = width * 0.85;
 
-// Definisci le caratteristiche disponibili per il filtro
+// Definizione dei filtri e delle caratteristiche
 const AMENITIES = [
   { id: 'wifi', name: 'Wi-Fi', icon: 'wifi' },
   { id: 'power', name: 'Prese', icon: 'flash' },
@@ -51,7 +52,6 @@ const AMENITIES = [
   { id: 'groups', name: 'Gruppi', icon: 'people' },
 ];
 
-// Modifica la sezione delle categorie con i nuovi filtri
 const MAIN_FILTERS = [
   { id: 'all', name: 'Tutti', icon: 'grid' },
   { id: 'wifi', name: 'Wi-Fi', icon: 'wifi' },
@@ -62,7 +62,8 @@ const MAIN_FILTERS = [
   { id: 'rating5', name: '5 ★', icon: 'star' },
 ];
 
-// Componente sicuro per i filtri
+// Componenti per la UI
+// Componente per i filtri
 const FilterItem = ({ item, isActive, onPress }) => (
   <TouchableOpacity
     style={[
@@ -95,7 +96,7 @@ const FilterItem = ({ item, isActive, onPress }) => (
   </TouchableOpacity>
 );
 
-// Componente sicuro per "Altro" filtri
+// Componente per il pulsante "Altro" nei filtri
 const MoreFiltersButton = ({ onPress }) => (
   <TouchableOpacity
     style={styles.moreFiltersButton}
@@ -106,7 +107,7 @@ const MoreFiltersButton = ({ onPress }) => (
   </TouchableOpacity>
 );
 
-// Componente sicuro per i risultati della ricerca
+// Componente per i risultati della ricerca
 const SearchResultItem = ({ place, onPress }) => (
   <TouchableOpacity
     style={styles.searchResultItem}
@@ -119,7 +120,7 @@ const SearchResultItem = ({ place, onPress }) => (
   </TouchableOpacity>
 );
 
-// Componente per la renderizzazione sicura dei tag
+// Componente per i tag
 const SafeTagItem = ({ tag, isCount }) => (
   <View style={styles.tag}>
     <Text style={styles.tagText}>
@@ -128,7 +129,7 @@ const SafeTagItem = ({ tag, isCount }) => (
   </View>
 );
 
-// Componente sicuro per le amenities nel modal
+// Componente per le amenities nel modal
 const AmenityItem = ({ amenity, isSelected, onPress }) => (
   <TouchableOpacity
     key={amenity.id}
@@ -162,6 +163,7 @@ const AmenityItem = ({ amenity, isSelected, onPress }) => (
   </TouchableOpacity>
 );
 
+// Funzione principale della schermata Home
 export default function HomeScreen() {
   const router = useRouter();
   const [spots, setSpots] = useState([]);
@@ -684,7 +686,101 @@ export default function HomeScreen() {
     );
   }
 
-  // Override renderSpotCard con versione migliorata e sicura
+  // Sezione: Header e barra di ricerca
+  const renderHeader = () => {
+    const headerOpacity = scrollY.interpolate({
+      inputRange: [0, 100],
+      outputRange: [1, 0.95],
+      extrapolate: 'clamp',
+    });
+
+    return (
+      <Animated.View style={[styles.header, { opacity: headerOpacity }]}>
+        <View style={styles.headerContent}>
+          <View style={styles.headerLeft}>
+            <Text style={styles.headerTitle}>StudySpot</Text>
+            <Text style={styles.headerSubtitle}>Trova il posto perfetto per studiare</Text>
+          </View>
+          
+          <TouchableOpacity 
+            style={styles.logoutButton}
+            onPress={() => setShowLogoutModal(true)}
+          >
+            <LinearGradient
+              colors={['#f43f5e', '#e11d48']}
+              style={styles.logoutGradient}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+            >
+              <Ionicons name="log-out-outline" size={20} color="#fff" />
+            </LinearGradient>
+          </TouchableOpacity>
+        </View>
+      </Animated.View>
+    );
+  };
+
+  // Sezione: Modal di conferma per il logout
+  const renderLogoutModal = () => {
+    return (
+      <Modal
+        visible={showLogoutModal}
+        transparent
+        animationType="none"
+        onRequestClose={() => setShowLogoutModal(false)}
+      >
+        <TouchableWithoutFeedback onPress={() => setShowLogoutModal(false)}>
+          <View style={styles.modalOverlay}>
+            <TouchableWithoutFeedback>
+              <Animated.View 
+                style={[
+                  styles.logoutModalContainer,
+                  {
+                    opacity: modalOpacity,
+                    transform: [{ scale: modalScale }]
+                  }
+                ]}
+              >
+                <View style={styles.logoutModalHeader}>
+                  <Ionicons name="alert-circle-outline" size={36} color="#e11d48" />
+                  <Text style={styles.logoutModalTitle}>Logout</Text>
+                </View>
+                
+                <Text style={styles.logoutModalText}>
+                  Sei sicuro di voler uscire dall'account?
+                </Text>
+                
+                <View style={styles.logoutModalButtons}>
+                  <TouchableOpacity 
+                    style={styles.logoutModalCancelButton}
+                    onPress={() => setShowLogoutModal(false)}
+                  >
+                    <Text style={styles.logoutModalCancelText}>Annulla</Text>
+                  </TouchableOpacity>
+                  
+                  <TouchableOpacity 
+                    style={styles.logoutModalConfirmButton}
+                    onPress={handleLogout}
+                  >
+                    <LinearGradient
+                      colors={['#f43f5e', '#e11d48']}
+                      style={styles.logoutModalConfirmGradient}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 0 }}
+                    >
+                      <Text style={styles.logoutModalConfirmText}>Esci</Text>
+                    </LinearGradient>
+                  </TouchableOpacity>
+                </View>
+              </Animated.View>
+            </TouchableWithoutFeedback>
+          </View>
+        </TouchableWithoutFeedback>
+      </Modal>
+    );
+  };
+
+  // Sezione: FlatList per gli spot
   const renderSpotCard = ({ item, index }) => {
     if (!item) return null;
     
@@ -784,107 +880,12 @@ export default function HomeScreen() {
     );
   };
 
-  // Renderizza l'header con il pulsante di logout
-  const renderHeader = () => {
-    const headerOpacity = scrollY.interpolate({
-      inputRange: [0, 100],
-      outputRange: [1, 0.95],
-      extrapolate: 'clamp',
-    });
-
-    return (
-      <Animated.View style={[styles.header, { opacity: headerOpacity }]}>
-        <View style={styles.headerContent}>
-          <View style={styles.headerLeft}>
-            <Text style={styles.headerTitle}>StudySpot</Text>
-            <Text style={styles.headerSubtitle}>Trova il posto perfetto per studiare</Text>
-          </View>
-          
-          <TouchableOpacity 
-            style={styles.logoutButton}
-            onPress={() => setShowLogoutModal(true)}
-          >
-            <LinearGradient
-              colors={['#f43f5e', '#e11d48']}
-              style={styles.logoutGradient}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-            >
-              <Ionicons name="log-out-outline" size={20} color="#fff" />
-            </LinearGradient>
-          </TouchableOpacity>
-        </View>
-      </Animated.View>
-    );
-  };
-
-  // Modal di conferma per il logout
-  const renderLogoutModal = () => {
-    return (
-      <Modal
-        visible={showLogoutModal}
-        transparent
-        animationType="none"
-        onRequestClose={() => setShowLogoutModal(false)}
-      >
-        <TouchableWithoutFeedback onPress={() => setShowLogoutModal(false)}>
-          <View style={styles.modalOverlay}>
-            <TouchableWithoutFeedback>
-              <Animated.View 
-                style={[
-                  styles.logoutModalContainer,
-                  {
-                    opacity: modalOpacity,
-                    transform: [{ scale: modalScale }]
-                  }
-                ]}
-              >
-                <View style={styles.logoutModalHeader}>
-                  <Ionicons name="alert-circle-outline" size={36} color="#e11d48" />
-                  <Text style={styles.logoutModalTitle}>Logout</Text>
-                </View>
-                
-                <Text style={styles.logoutModalText}>
-                  Sei sicuro di voler uscire dall'account?
-                </Text>
-                
-                <View style={styles.logoutModalButtons}>
-                  <TouchableOpacity 
-                    style={styles.logoutModalCancelButton}
-                    onPress={() => setShowLogoutModal(false)}
-                  >
-                    <Text style={styles.logoutModalCancelText}>Annulla</Text>
-                  </TouchableOpacity>
-                  
-                  <TouchableOpacity 
-                    style={styles.logoutModalConfirmButton}
-                    onPress={handleLogout}
-                  >
-                    <LinearGradient
-                      colors={['#f43f5e', '#e11d48']}
-                      style={styles.logoutModalConfirmGradient}
-                      start={{ x: 0, y: 0 }}
-                      end={{ x: 1, y: 0 }}
-                    >
-                      <Text style={styles.logoutModalConfirmText}>Esci</Text>
-                    </LinearGradient>
-                  </TouchableOpacity>
-                </View>
-              </Animated.View>
-            </TouchableWithoutFeedback>
-          </View>
-        </TouchableWithoutFeedback>
-      </Modal>
-    );
-  };
-
+  // Sezione: Layout principale
   return (
     <SafeAreaView style={styles.safeArea}>
-      {/* Rimuovi definitivamente l'header di Expo Router */}
+      {/* Header */}
       <Stack.Screen options={{ headerShown: false }} />
       <StatusBar style="dark" />
-
-      {/* Header animato con background migliorato */}
       <Animated.View style={[styles.headerContainer, headerAndSearchContainer]}>
         <LinearGradient
           colors={['#F7FAFC', '#F0F5FA']}
@@ -892,8 +893,7 @@ export default function HomeScreen() {
         />
         {renderHeader()}
         {renderLogoutModal()}
-
-        {/* Barra di ricerca migliorata */}
+        {/* Barra di ricerca */}
         <View style={styles.searchContainer}>
           <View style={styles.searchInputWrapper}>
             <Ionicons name="location" size={20} color="#3B82F6" style={styles.searchIcon} />
@@ -960,7 +960,7 @@ export default function HomeScreen() {
           </Animated.View>
         )}
         
-        {/* Filtri migliorati */}
+        {/* Filtri */}
         <View style={styles.categoriesContainer}>
           <FlatList
             data={MAIN_FILTERS}
@@ -1004,7 +1004,7 @@ export default function HomeScreen() {
         </View>
       </Animated.View>
       
-      {/* FlatList riposizionata */}
+      {/* Lista degli spot */}
       <Animated.FlatList
         data={filteredSpots}
         keyExtractor={(item) => item.id.toString()}
@@ -1112,6 +1112,7 @@ export default function HomeScreen() {
   );
 }
 
+// Stili
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
@@ -1148,8 +1149,8 @@ const styles = StyleSheet.create({
   },
   header: {
     paddingHorizontal: 20,
-    paddingTop: Platform.OS === 'ios' ? 10 : 40,
-    paddingBottom: 20,
+    paddingTop: Platform.OS === 'ios' ? 80 : 110, // Aumenta ulteriormente il padding superiore
+    paddingBottom: 10,
     zIndex: 10,
     backgroundColor: '#FFF',
     borderBottomLeftRadius: 20,
@@ -1562,9 +1563,10 @@ const styles = StyleSheet.create({
   logoutModalCancelButton: {
     flex: 1,
     backgroundColor: '#EDF2F7',
-    borderRadius: 16,
-    padding: 16,
+    borderRadius: 12,
+    height: 40, // Imposta un'altezza fissa
     alignItems: 'center',
+    justifyContent: 'center',
     marginRight: 8,
   },
   logoutModalCancelText: {
@@ -1574,14 +1576,13 @@ const styles = StyleSheet.create({
   },
   logoutModalConfirmButton: {
     flex: 1,
-    borderRadius: 16,
+    borderRadius: 12,
     overflow: 'hidden',
     marginLeft: 8,
   },
   logoutModalConfirmGradient: {
     width: '100%',
-    height: '100%',
-    paddingVertical: 16,
+    height: 40, // Imposta un'altezza fissa
     justifyContent: 'center',
     alignItems: 'center',
   },
