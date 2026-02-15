@@ -2,32 +2,27 @@
 
 import { initializeApp } from 'firebase/app';
 import { initializeAuth } from 'firebase/auth';
-import { getReactNativePersistence } from 'firebase/auth/react-native';
 import { getFirestore } from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 
+// Queste sono le tue nuove chiavi che hai appena trovato!
 const firebaseConfig = {
-    apiKey: "AIzaSyA5o93lrR0SSh2S2ATKC4aGJY0Uivw8bTg",
-    authDomain: "study-radar-79384.firebaseapp.com",
-    projectId: "study-radar-79384",
-    storageBucket: "study-radar-79384.appspot.com",
-    messagingSenderId: "1086424131583",
-    appId: "1:1086424131583:ios:adf2a393cc12dc605469ca"
-  };
+  apiKey: "AIzaSyCX-UWDQgNtPLTAj0E5xUCTo3IJ1cWfgQs",
+  authDomain: "studyspot-2616b-d4505.firebaseapp.com",
+  projectId: "studyspot-2616b-d4505",
+  storageBucket: "studyspot-2616b-d4505.firebasestorage.app",
+  messagingSenderId: "123223622521",
+  appId: "1:123223622521:web:dabc3ee35b2345908b65a8",
+  measurementId: "G-NPVD2XTCB7"
+};
 
-// Inizializza l'app Firebase
+// Inizializziamo l'app
 const app = initializeApp(firebaseConfig);
 
-// Inizializza l'Auth con persistenza su AsyncStorage
-const auth = initializeAuth(app, {
-  persistence: getReactNativePersistence(AsyncStorage),
-});
+// Configurazione dell'autenticazione
+const auth = initializeAuth(app);
 
-// Inizializza Firestore
 const firestore = getFirestore(app);
-
-// Inizializza Storage
 const storage = getStorage(app);
 
-export { app, auth, firestore, storage };
+export { auth, firestore, storage };
